@@ -14,3 +14,5 @@ simv*
 *.fsdb
 verdiLog/
 ucli.key
+build/
+build_*.log
