@@ -8,17 +8,12 @@ SystemVerilog로 설계한 RISC-V RV32I 싱글사이클 CPU입니다.
 
 ## 구조
 
-```
-           ┌────────────── Control Unit ───────────────┐
-           │ opcode, funct3, funct7 → ALU 제어,         │
-           │ ALU 입력 선택, WB 선택, 메모리 쓰기, itype  │
-           └───────────────────────────────────────────┘
-PC ──> Instruction ROM ──> Register File ──> ALU ──> Data Memory
- ▲                            ▲                │          │
- │        Immediate Extend ───┘ (ALU 입력 MUX) │          │
- │                                             ▼          ▼
- └── PC + 4 / PC + imm / rs1 + imm      WB MUX (ALU, 메모리, imm, PC + imm, PC + 4)
-```
+![RV32I Single Cycle CPU 스케매틱](docs/rv32i_single_cycle_schematic.png)
+
+- Control Unit이 명령어의 opcode, funct3, funct7을 보고 레지스터 쓰기(`rf_we`), 분기(`branch`), 점프(`JAL`, `JALR`), ALU 입력 선택(`alusrc_sel`), ALU 동작(`alu_control`), 쓰기 데이터 선택(`rf_srcsel`), 메모리 쓰기(`dwe`, `itype`) 신호를 만듭니다.
+- ALU 두 번째 입력은 `alusrc_sel`로 RS2와 즉시값 중에서 고르고, 분기 비교 결과는 `b_taken`으로 나옵니다.
+- 다음 PC는 평소에는 PC + 4이고, `JAL`, `JALR`이거나 `branch`와 `b_taken`이 모두 1이면 점프 주소로 바뀝니다. 점프 주소는 `JALR`일 때 RS1 + imm, 아닐 때 PC + imm입니다.
+- 레지스터에 쓰는 값(`rf_srcsel`): 0 ALU 결과, 1 메모리 읽기 값, 2 LUI(imm), 3 AUIPC(PC + imm), 4 JAL / JALR(PC + 4)
 
 | 모듈 | 하는 일 |
 |---|---|
